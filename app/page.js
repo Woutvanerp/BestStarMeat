@@ -1,0 +1,97 @@
+'use client'
+
+import { useState } from 'react'
+import AuthWrapper from './components/AuthWrapper'
+import ToevoegFormulier from './components/ToevoegFormulier'
+import FilterBalk from './components/FilterBalk'
+import VoorraadTabel from './components/VoorraadTabel'
+import WeekOverzicht from './components/WeekOverzicht'
+import WeekFilterBalk from './components/WeekFilterBalk'
+import { useUserRole } from './lib/useUserRole'
+
+export default function Home() {
+  const { role } = useUserRole()
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [filters, setFilters] = useState({})
+  const [weekFilters, setWeekFilters] = useState({})
+  
+  const isViewer = role === 'viewer'
+
+  const handleFormSuccess = () => {
+    // Trigger table refresh by updating the trigger value
+    setRefreshTrigger((prev) => prev + 1)
+  }
+
+  const handleApplyFilters = (appliedFilters) => {
+    setFilters(appliedFilters)
+  }
+
+  const handleClearFilters = () => {
+    setFilters({})
+  }
+
+  const handleApplyWeekFilters = (appliedFilters) => {
+    setWeekFilters(appliedFilters)
+  }
+
+  const handleClearWeekFilters = () => {
+    setWeekFilters({})
+  }
+
+  return (
+    <AuthWrapper>
+      <main className="min-h-screen bg-gray-50">
+        {/* Main Content */}
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {/* Read-only mode banner for viewers */}
+          {isViewer && (
+            <div className="mb-6 bg-blue-50 border-l-4 border-blue-400 rounded-lg p-4" role="alert">
+              <div className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p className="text-blue-800 text-sm font-medium">
+                  Je bekijkt de voorraad in alleen-lezen modus. Je hebt geen rechten om wijzigingen aan te brengen.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Add Form Section */}
+          <section className="mb-8 sm:mb-10">
+            <ToevoegFormulier onSuccess={handleFormSuccess} />
+          </section>
+
+          {/* Filters Section */}
+          <section className="mb-10 sm:mb-12">
+            <div className="mb-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                Alle Voorraden
+              </h2>
+              <p className="text-sm text-gray-600">Bekijk en beheer alle voorraadgegevens</p>
+            </div>
+            <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-4">
+              <FilterBalk onApplyFilters={handleApplyFilters} onClearFilters={handleClearFilters} />
+            </div>
+            <VoorraadTabel refreshTrigger={refreshTrigger} filters={filters} />
+          </section>
+
+          {/* Week Overview Section */}
+          <section className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t-2 border-gray-200">
+            <div className="mb-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                Weekoverzicht
+              </h2>
+              <p className="text-sm text-gray-600">Geaggregeerde voorraadgegevens per week (gebaseerd op productiedatum)</p>
+            </div>
+            <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-4">
+              <WeekFilterBalk onApplyFilters={handleApplyWeekFilters} onClearFilters={handleClearWeekFilters} />
+            </div>
+            <WeekOverzicht refreshTrigger={refreshTrigger} filters={weekFilters} />
+          </section>
+        </div>
+      </main>
+    </AuthWrapper>
+  )
+}
+
