@@ -8,14 +8,19 @@ import VoorraadTabel from './components/VoorraadTabel'
 import WeekOverzicht from './components/WeekOverzicht'
 import WeekFilterBalk from './components/WeekFilterBalk'
 import { useUserRole } from './lib/useUserRole'
+import AdminPanel from './components/AdminPanel'
 
 export default function Home() {
-  const { role } = useUserRole()
+  const { role, isAdmin, loading } = useUserRole()
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [filters, setFilters] = useState({})
   const [weekFilters, setWeekFilters] = useState({})
   
   const isViewer = role === 'viewer'
+  
+  // Debug logging (temporary)
+  console.log('Current role:', role, 'Is admin:', isAdmin, 'Loading:', loading)
+  console.log('isAdmin:', isAdmin)
 
   const handleFormSuccess = () => {
     // Trigger table refresh by updating the trigger value
@@ -43,6 +48,15 @@ export default function Home() {
       <main className="min-h-screen bg-gray-50">
         {/* Main Content */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {/* Admin Panel - Only visible to admins - AT THE TOP */}
+          {isAdmin && (
+            <div className="mt-6 mb-8 bg-purple-50 border-2 border-purple-300 rounded-lg p-6 shadow-lg">
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Gebruikersbeheer</h2>
+              <p className="text-sm text-gray-600 mb-4">Beheer gebruikers en rollen</p>
+              <AdminPanel />
+            </div>
+          )}
+
           {/* Read-only mode banner for viewers */}
           {isViewer && (
             <div className="mb-6 bg-blue-50 border-l-4 border-blue-400 rounded-lg p-4" role="alert">

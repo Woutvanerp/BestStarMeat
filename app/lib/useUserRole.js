@@ -60,6 +60,6 @@ export function useUserRole() {
     return () => subscription.unsubscribe()
   }, [])
 
-  return { role, loading }
+  return { role, isAdmin: role === 'admin', loading }
 }
 

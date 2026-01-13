@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import ExportKnop, { exportWeekOverzichtToExcel } from './ExportKnop'
 
 // Helper function to get week number from date
 function getWeekNumber(date) {
@@ -154,7 +155,7 @@ export default function WeekOverzicht({ refreshTrigger, filters = {} }) {
 
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden">
-      {/* Manual Refresh Button */}
+      {/* Manual Refresh Button and Export Button */}
       <div className="flex justify-between items-center px-4 pt-4 pb-2">
         <button
           onClick={fetchWeekData}
@@ -169,6 +170,11 @@ export default function WeekOverzicht({ refreshTrigger, filters = {} }) {
             Ververs
           </span>
         </button>
+        <ExportKnop 
+          data={weekData} 
+          onExport={exportWeekOverzichtToExcel}
+          label="📊 Exporteren naar Excel"
+        />
       </div>
 
       <div className="overflow-x-auto -mx-4 sm:mx-0">

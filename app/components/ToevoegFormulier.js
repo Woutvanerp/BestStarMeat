@@ -20,6 +20,7 @@ export default function ToevoegFormulier({ onSuccess }) {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
   
   const isViewer = role === 'viewer'
   const isPlanner = role === 'planner'
@@ -38,9 +39,18 @@ export default function ToevoegFormulier({ onSuccess }) {
     // Clear error when user starts typing
     if (error) setError(null)
     if (success) setSuccess(false)
+    // Clear field-specific error
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const newErrors = { ...prev }
+        delete newErrors[name]
+        return newErrors
+      })
+    }
   }
 
   const validateForm = () => {
+    const errors = {}
     const requiredFields = [
       'slachtdatum',
       'leverdatum',
@@ -50,18 +60,60 @@ export default function ToevoegFormulier({ onSuccess }) {
       'classificatie',
     ]
     
+    // Check required fields
     for (const field of requiredFields) {
       if (!formData[field] || formData[field].trim() === '') {
-        return `Vul alstublieft het veld "${getFieldLabel(field)}" in.`
+        errors[field] = `Vul alstublieft het veld "${getFieldLabel(field)}" in.`
       }
     }
 
-    // Validate numbers
-    if (formData.voorvoeten !== '' && (isNaN(formData.voorvoeten) || formData.voorvoeten < 0)) {
-      return 'Voorvoeten moet een geldig getal zijn (minimaal 0).'
+    // Text field validation (minimum 2 characters)
+    if (formData.herkomst && formData.herkomst.trim().length < 2) {
+      errors.herkomst = 'Herkomst moet minimaal 2 karakters bevatten.'
     }
-    if (formData.achtervoeten !== '' && (isNaN(formData.achtervoeten) || formData.achtervoeten < 0)) {
-      return 'Achtervoeten moet een geldig getal zijn (minimaal 0).'
+    if (formData.slachthuis && formData.slachthuis.trim().length < 2) {
+      errors.slachthuis = 'Slachthuis moet minimaal 2 karakters bevatten.'
+    }
+
+    // Date validation
+    if (formData.slachtdatum && formData.productiedatum) {
+      const slachtdatum = new Date(formData.slachtdatum)
+      const productiedatum = new Date(formData.productiedatum)
+      if (productiedatum <= slachtdatum) {
+        errors.productiedatum = 'Productiedatum moet na slachtdatum zijn.'
+      }
+    }
+
+    if (formData.productiedatum && formData.leverdatum) {
+      const productiedatum = new Date(formData.productiedatum)
+      const leverdatum = new Date(formData.leverdatum)
+      if (leverdatum < productiedatum) {
+        errors.leverdatum = 'Leverdatum moet na of gelijk aan productiedatum zijn.'
+      }
+    }
+
+    // Quantity validation
+    const voorvoetenNum = formData.voorvoeten !== '' ? parseInt(formData.voorvoeten) : null
+    const achtervoetenNum = formData.achtervoeten !== '' ? parseInt(formData.achtervoeten) : null
+
+    if (formData.voorvoeten !== '' && (isNaN(voorvoetenNum) || voorvoetenNum < 0)) {
+      errors.voorvoeten = 'Voorvoeten moet een geldig getal zijn (minimaal 0).'
+    }
+    if (formData.achtervoeten !== '' && (isNaN(achtervoetenNum) || achtervoetenNum < 0)) {
+      errors.achtervoeten = 'Achtervoeten moet een geldig getal zijn (minimaal 0).'
+    }
+
+    // At least one quantity must be > 0
+    if ((voorvoetenNum === null || voorvoetenNum === 0) && (achtervoetenNum === null || achtervoetenNum === 0)) {
+      errors.voorvoeten = errors.voorvoeten || 'Vul minimaal één hoeveelheid in (voorvoeten of achtervoeten).'
+      errors.achtervoeten = errors.achtervoeten || 'Vul minimaal één hoeveelheid in (voorvoeten of achtervoeten).'
+    }
+
+    setFieldErrors(errors)
+    
+    if (Object.keys(errors).length > 0) {
+      // Return first error for general error message
+      return Object.values(errors)[0]
     }
 
     return null
@@ -88,6 +140,15 @@ export default function ToevoegFormulier({ onSuccess }) {
     const validationError = validateForm()
     if (validationError) {
       setError(validationError)
+      // Scroll to first error field
+      const firstErrorField = Object.keys(fieldErrors)[0]
+      if (firstErrorField) {
+        const element = document.getElementById(firstErrorField)
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          element.focus()
+        }
+      }
       return
     }
 
@@ -130,6 +191,7 @@ export default function ToevoegFormulier({ onSuccess }) {
         voorvoeten: '',
         achtervoeten: '',
       })
+      setFieldErrors({})
 
       // Trigger refresh callback if provided
       if (onSuccess) {
@@ -186,8 +248,17 @@ export default function ToevoegFormulier({ onSuccess }) {
               onChange={handleChange}
               required
               aria-required="true"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 outline-none transition ${
+                fieldErrors.slachtdatum
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : formData.slachtdatum
+                  ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+              }`}
             />
+            {fieldErrors.slachtdatum && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.slachtdatum}</p>
+            )}
           </div>
 
           {/* Leverdatum */}
@@ -206,8 +277,17 @@ export default function ToevoegFormulier({ onSuccess }) {
               onChange={handleChange}
               required
               aria-required="true"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 outline-none transition ${
+                fieldErrors.leverdatum
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : formData.leverdatum
+                  ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+              }`}
             />
+            {fieldErrors.leverdatum && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.leverdatum}</p>
+            )}
           </div>
 
           {/* Productiedatum */}
@@ -226,8 +306,17 @@ export default function ToevoegFormulier({ onSuccess }) {
               onChange={handleChange}
               required
               aria-required="true"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 outline-none transition ${
+                fieldErrors.productiedatum
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : formData.productiedatum
+                  ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+              }`}
             />
+            {fieldErrors.productiedatum && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.productiedatum}</p>
+            )}
           </div>
 
           {/* Herkomst */}
@@ -247,8 +336,18 @@ export default function ToevoegFormulier({ onSuccess }) {
               placeholder="Bijv. Nederland"
               required
               aria-required="true"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              minLength={2}
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 outline-none transition ${
+                fieldErrors.herkomst
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : formData.herkomst && formData.herkomst.trim().length >= 2
+                  ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+              }`}
             />
+            {fieldErrors.herkomst && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.herkomst}</p>
+            )}
           </div>
 
           {/* Slachthuis */}
@@ -268,8 +367,18 @@ export default function ToevoegFormulier({ onSuccess }) {
               placeholder="Bijv. Slachthuis Amsterdam"
               required
               aria-required="true"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              minLength={2}
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 outline-none transition ${
+                fieldErrors.slachthuis
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : formData.slachthuis && formData.slachthuis.trim().length >= 2
+                  ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+              }`}
             />
+            {fieldErrors.slachthuis && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.slachthuis}</p>
+            )}
           </div>
 
           {/* Classificatie */}
@@ -316,8 +425,17 @@ export default function ToevoegFormulier({ onSuccess }) {
               step="1"
               placeholder="0"
               aria-label="Voorvoeten (optioneel)"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 outline-none transition ${
+                fieldErrors.voorvoeten
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : formData.voorvoeten && parseInt(formData.voorvoeten) > 0
+                  ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+              }`}
             />
+            {fieldErrors.voorvoeten && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.voorvoeten}</p>
+            )}
           </div>
 
           {/* Achtervoeten */}
@@ -338,8 +456,17 @@ export default function ToevoegFormulier({ onSuccess }) {
               step="1"
               placeholder="0"
               aria-label="Achtervoeten (optioneel)"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 outline-none transition ${
+                fieldErrors.achtervoeten
+                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                  : formData.achtervoeten && parseInt(formData.achtervoeten) > 0
+                  ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+              }`}
             />
+            {fieldErrors.achtervoeten && (
+              <p className="mt-1 text-sm text-red-600">{fieldErrors.achtervoeten}</p>
+            )}
           </div>
         </div>
 

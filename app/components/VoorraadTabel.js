@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useUserRole } from '../lib/useUserRole'
+import ExportKnop, { exportVoorraadToExcel } from './ExportKnop'
 
 // Helper function to format date as DD-MM-YYYY
 const formatDate = (dateString) => {
@@ -56,6 +57,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
   const [updateLoading, setUpdateLoading] = useState(null)
   const [successMessage, setSuccessMessage] = useState(null)
   const [operationError, setOperationError] = useState(null)
+  const [editFieldErrors, setEditFieldErrors] = useState({})
   
   const isViewer = role === 'viewer'
   const isPlanner = role === 'planner'
@@ -144,12 +146,14 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
       achtervoeten: voorraad.achtervoeten ?? '',
     })
     setOperationError(null)
+    setEditFieldErrors({})
   }
 
   const handleCancelEdit = () => {
     setEditingId(null)
     setEditData({})
     setOperationError(null)
+    setEditFieldErrors({})
   }
 
   const handleEditChange = (field, value) => {
@@ -158,9 +162,80 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
       [field]: value,
     }))
     setOperationError(null)
+    // Clear field-specific error
+    if (editFieldErrors[field]) {
+      setEditFieldErrors((prev) => {
+        const newErrors = { ...prev }
+        delete newErrors[field]
+        return newErrors
+      })
+    }
+  }
+
+  const validateEditData = () => {
+    const errors = {}
+    
+    // Check required fields
+    const requiredFields = ['slachtdatum', 'leverdatum', 'productiedatum', 'herkomst', 'slachthuis', 'classificatie']
+    for (const field of requiredFields) {
+      if (!editData[field] || editData[field].trim() === '') {
+        errors[field] = 'Verplicht veld'
+      }
+    }
+
+    // Text field validation (minimum 2 characters)
+    if (editData.herkomst && editData.herkomst.trim().length < 2) {
+      errors.herkomst = 'Minimaal 2 karakters'
+    }
+    if (editData.slachthuis && editData.slachthuis.trim().length < 2) {
+      errors.slachthuis = 'Minimaal 2 karakters'
+    }
+
+    // Date validation
+    if (editData.slachtdatum && editData.productiedatum) {
+      const slachtdatum = new Date(editData.slachtdatum)
+      const productiedatum = new Date(editData.productiedatum)
+      if (productiedatum <= slachtdatum) {
+        errors.productiedatum = 'Moet na slachtdatum zijn'
+      }
+    }
+
+    if (editData.productiedatum && editData.leverdatum) {
+      const productiedatum = new Date(editData.productiedatum)
+      const leverdatum = new Date(editData.leverdatum)
+      if (leverdatum < productiedatum) {
+        errors.leverdatum = 'Moet na of gelijk aan productiedatum zijn'
+      }
+    }
+
+    // Quantity validation
+    const voorvoetenNum = editData.voorvoeten !== '' ? parseInt(editData.voorvoeten) : null
+    const achtervoetenNum = editData.achtervoeten !== '' ? parseInt(editData.achtervoeten) : null
+
+    if (editData.voorvoeten !== '' && (isNaN(voorvoetenNum) || voorvoetenNum < 0)) {
+      errors.voorvoeten = 'Minimaal 0'
+    }
+    if (editData.achtervoeten !== '' && (isNaN(achtervoetenNum) || achtervoetenNum < 0)) {
+      errors.achtervoeten = 'Minimaal 0'
+    }
+
+    // At least one quantity must be > 0
+    if ((voorvoetenNum === null || voorvoetenNum === 0) && (achtervoetenNum === null || achtervoetenNum === 0)) {
+      errors.voorvoeten = errors.voorvoeten || 'Minimaal één hoeveelheid > 0'
+      errors.achtervoeten = errors.achtervoeten || 'Minimaal één hoeveelheid > 0'
+    }
+
+    setEditFieldErrors(errors)
+    return Object.keys(errors).length === 0
   }
 
   const handleUpdate = async (id) => {
+    // Validate before updating
+    if (!validateEditData()) {
+      setOperationError('Corrigeer de fouten voordat je opslaat.')
+      return
+    }
+
     try {
       setUpdateLoading(id)
       setOperationError(null)
@@ -189,6 +264,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
       setSuccessMessage('Voorraad succesvol bijgewerkt!')
       setEditingId(null)
       setEditData({})
+      setEditFieldErrors({})
       await fetchVoorraden()
     } catch (err) {
       console.error('Error updating voorraad:', err)
@@ -274,7 +350,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
         </div>
       )}
 
-      {/* Manual Refresh Button */}
+      {/* Manual Refresh Button and Export Button */}
       <div className="flex justify-between items-center px-4 pt-4 pb-2">
         <button
           onClick={fetchVoorraden}
@@ -289,6 +365,11 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
             Ververs
           </span>
         </button>
+        <ExportKnop 
+          data={voorraden} 
+          onExport={exportVoorraadToExcel}
+          label="📊 Exporteren naar Excel"
+        />
       </div>
 
       <div className="overflow-x-auto -mx-4 sm:mx-0">
@@ -346,8 +427,17 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                           value={editData.slachtdatum}
                           onChange={(e) => handleEditChange('slachtdatum', e.target.value)}
                           aria-label="Slachtdatum"
-                          className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className={`w-full px-2 py-1 text-sm border rounded focus:ring-2 outline-none ${
+                            editFieldErrors.slachtdatum
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                              : editData.slachtdatum
+                              ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                          }`}
                         />
+                        {editFieldErrors.slachtdatum && (
+                          <span className="text-xs text-red-600 block mt-1">{editFieldErrors.slachtdatum}</span>
+                        )}
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <input
@@ -355,8 +445,17 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                           value={editData.leverdatum}
                           onChange={(e) => handleEditChange('leverdatum', e.target.value)}
                           aria-label="Leverdatum"
-                          className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className={`w-full px-2 py-1 text-sm border rounded focus:ring-2 outline-none ${
+                            editFieldErrors.leverdatum
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                              : editData.leverdatum
+                              ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                          }`}
                         />
+                        {editFieldErrors.leverdatum && (
+                          <span className="text-xs text-red-600 block mt-1">{editFieldErrors.leverdatum}</span>
+                        )}
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <input
@@ -364,8 +463,17 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                           value={editData.productiedatum}
                           onChange={(e) => handleEditChange('productiedatum', e.target.value)}
                           aria-label="Productiedatum"
-                          className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className={`w-full px-2 py-1 text-sm border rounded focus:ring-2 outline-none ${
+                            editFieldErrors.productiedatum
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                              : editData.productiedatum
+                              ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                          }`}
                         />
+                        {editFieldErrors.productiedatum && (
+                          <span className="text-xs text-red-600 block mt-1">{editFieldErrors.productiedatum}</span>
+                        )}
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <input
@@ -373,8 +481,17 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                           value={editData.herkomst}
                           onChange={(e) => handleEditChange('herkomst', e.target.value)}
                           aria-label="Herkomst"
-                          className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className={`w-full px-2 py-1 text-sm border rounded focus:ring-2 outline-none ${
+                            editFieldErrors.herkomst
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                              : editData.herkomst && editData.herkomst.trim().length >= 2
+                              ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                          }`}
                         />
+                        {editFieldErrors.herkomst && (
+                          <span className="text-xs text-red-600 block mt-1">{editFieldErrors.herkomst}</span>
+                        )}
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <input
@@ -382,8 +499,17 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                           value={editData.slachthuis}
                           onChange={(e) => handleEditChange('slachthuis', e.target.value)}
                           aria-label="Slachthuis"
-                          className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className={`w-full px-2 py-1 text-sm border rounded focus:ring-2 outline-none ${
+                            editFieldErrors.slachthuis
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                              : editData.slachthuis && editData.slachthuis.trim().length >= 2
+                              ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                          }`}
                         />
+                        {editFieldErrors.slachthuis && (
+                          <span className="text-xs text-red-600 block mt-1">{editFieldErrors.slachthuis}</span>
+                        )}
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <select
@@ -408,8 +534,17 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                           min="0"
                           step="1"
                           aria-label="Voorvoeten"
-                          className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className={`w-full px-2 py-1 text-sm border rounded focus:ring-2 outline-none ${
+                            editFieldErrors.voorvoeten
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                              : editData.voorvoeten && parseInt(editData.voorvoeten) > 0
+                              ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                          }`}
                         />
+                        {editFieldErrors.voorvoeten && (
+                          <span className="text-xs text-red-600 block mt-1">{editFieldErrors.voorvoeten}</span>
+                        )}
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <input
@@ -419,8 +554,17 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                           min="0"
                           step="1"
                           aria-label="Achtervoeten"
-                          className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                          className={`w-full px-2 py-1 text-sm border rounded focus:ring-2 outline-none ${
+                            editFieldErrors.achtervoeten
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                              : editData.achtervoeten && parseInt(editData.achtervoeten) > 0
+                              ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
+                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                          }`}
                         />
+                        {editFieldErrors.achtervoeten && (
+                          <span className="text-xs text-red-600 block mt-1">{editFieldErrors.achtervoeten}</span>
+                        )}
                       </td>
                       {isPlanner && (
                         <td className="px-6 py-4 whitespace-nowrap text-sm">

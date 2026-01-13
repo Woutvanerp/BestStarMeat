@@ -4,12 +4,13 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 export default function Login() {
-  const [activeTab, setActiveTab] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState({ type: '', text: '' })
+  const [showPasswordReset, setShowPasswordReset] = useState(false)
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetLoading, setResetLoading] = useState(false)
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -37,61 +38,47 @@ export default function Login() {
     }
   }
 
-  const handleSignup = async (e) => {
+  const handlePasswordReset = async (e) => {
     e.preventDefault()
-    setLoading(true)
+    setResetLoading(true)
     setMessage({ type: '', text: '' })
 
-    // Validate passwords match
-    if (password !== confirmPassword) {
-      setMessage({
-        type: 'error',
-        text: 'Wachtwoorden komen niet overeen',
-      })
-      setLoading(false)
-      return
-    }
-
-    // Validate password length
-    if (password.length < 6) {
-      setMessage({
-        type: 'error',
-        text: 'Wachtwoord moet minimaal 6 tekens lang zijn',
-      })
-      setLoading(false)
-      return
-    }
-
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
+      if (!resetEmail) {
+        setMessage({
+          type: 'error',
+          text: 'Vul een e-mailadres in',
+        })
+        setResetLoading(false)
+        return
+      }
+
+      // Get the current URL for redirect
+      const redirectUrl = `${window.location.origin}/reset-password`
+
+      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+        redirectTo: redirectUrl,
       })
 
       if (error) throw error
 
       setMessage({
         type: 'success',
-        text: 'Account aangemaakt! Controleer je e-mail om je account te bevestigen.',
+        text: 'Reset link verzonden naar je e-mail. Controleer je inbox.',
       })
       
-      // Clear form
-      setEmail('')
-      setPassword('')
-      setConfirmPassword('')
-      
-      // Optionally switch to login tab after a delay
+      setResetEmail('')
       setTimeout(() => {
-        setActiveTab('login')
+        setShowPasswordReset(false)
         setMessage({ type: '', text: '' })
       }, 3000)
     } catch (error) {
       setMessage({
         type: 'error',
-        text: error.message || 'Er is een fout opgetreden bij het aanmaken van het account',
+        text: error.message || 'Er is een fout opgetreden bij het verzenden van de reset link',
       })
     } finally {
-      setLoading(false)
+      setResetLoading(false)
     }
   }
 
@@ -106,36 +93,6 @@ export default function Login() {
 
         {/* Card */}
         <div className="bg-white rounded-lg shadow-xl overflow-hidden">
-          {/* Tabs */}
-          <div className="flex border-b border-gray-200">
-            <button
-              onClick={() => {
-                setActiveTab('login')
-                setMessage({ type: '', text: '' })
-              }}
-              className={`flex-1 px-6 py-4 text-center font-medium transition-colors ${
-                activeTab === 'login'
-                  ? 'bg-blue-50 text-blue-900 border-b-2 border-blue-900'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-              }`}
-            >
-              Inloggen
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('signup')
-                setMessage({ type: '', text: '' })
-              }}
-              className={`flex-1 px-6 py-4 text-center font-medium transition-colors ${
-                activeTab === 'signup'
-                  ? 'bg-blue-50 text-blue-900 border-b-2 border-blue-900'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-              }`}
-            >
-              Registreren
-            </button>
-          </div>
-
           {/* Form Content */}
           <div className="p-6 sm:p-8">
             {/* Messages */}
@@ -151,8 +108,50 @@ export default function Login() {
               </div>
             )}
 
-            {/* Login Form */}
-            {activeTab === 'login' && (
+            {/* Password Reset Form */}
+            {showPasswordReset ? (
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 mb-4">Wachtwoord Vergeten?</h2>
+                <form onSubmit={handlePasswordReset} className="space-y-4">
+                  <div>
+                    <label htmlFor="reset-email" className="block text-sm font-medium text-gray-700 mb-2">
+                      E-mailadres
+                    </label>
+                    <input
+                      id="reset-email"
+                      type="email"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      required
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                      placeholder="jouw@email.nl"
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      disabled={resetLoading}
+                      className="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {resetLoading ? 'Verzenden...' : 'Reset Link Versturen'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPasswordReset(false)
+                        setResetEmail('')
+                        setMessage({ type: '', text: '' })
+                      }}
+                      className="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg transition-colors"
+                    >
+                      Annuleren
+                    </button>
+                  </div>
+                </form>
+              </div>
+            ) : (
+              /* Login Form */
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-2">
@@ -191,66 +190,19 @@ export default function Login() {
                 >
                   {loading ? 'Inloggen...' : 'Inloggen'}
                 </button>
-              </form>
-            )}
 
-            {/* Signup Form */}
-            {activeTab === 'signup' && (
-              <form onSubmit={handleSignup} className="space-y-4">
-                <div>
-                  <label htmlFor="signup-email" className="block text-sm font-medium text-gray-700 mb-2">
-                    E-mailadres
-                  </label>
-                  <input
-                    id="signup-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    placeholder="jouw@email.nl"
-                  />
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPasswordReset(true)
+                      setMessage({ type: '', text: '' })
+                    }}
+                    className="text-sm text-blue-600 hover:text-blue-800 underline"
+                  >
+                    Wachtwoord Vergeten?
+                  </button>
                 </div>
-
-                <div>
-                  <label htmlFor="signup-password" className="block text-sm font-medium text-gray-700 mb-2">
-                    Wachtwoord
-                  </label>
-                  <input
-                    id="signup-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    placeholder="Minimaal 6 tekens"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="signup-confirm" className="block text-sm font-medium text-gray-700 mb-2">
-                    Bevestig Wachtwoord
-                  </label>
-                  <input
-                    id="signup-confirm"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    placeholder="Herhaal wachtwoord"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-blue-900 hover:bg-blue-800 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {loading ? 'Account aanmaken...' : 'Account aanmaken'}
-                </button>
               </form>
             )}
           </div>
