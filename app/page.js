@@ -46,6 +46,13 @@ export default function Home() {
   return (
     <AuthWrapper>
       <main className="min-h-screen bg-gray-50">
+        {/* Header */}
+        <header className="bg-green-700 text-white p-4 sm:p-6 border-b-4 border-red-600">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 className="text-2xl sm:text-3xl font-bold">Best Star Meat - Voorraadbeheer</h1>
+            <p className="text-green-100 text-sm mt-1">Voorraadplanning voor runderen</p>
+          </div>
+        </header>
         {/* Main Content */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {/* Admin Panel - Only visible to admins - AT THE TOP */}
@@ -91,7 +98,7 @@ export default function Home() {
           </section>
 
           {/* Week Overview Section */}
-          <section className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t-2 border-gray-200">
+          <section className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t-4 border-green-600">
             <div className="mb-6">
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
                 Weekoverzicht

@@ -61,7 +61,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
       {/* Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-green-500"
         aria-label={isOpen ? 'Sluit filters' : 'Open filters'}
         aria-expanded={isOpen}
       >
@@ -75,7 +75,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
 
       {/* Filter Content */}
       {isOpen && (
-        <div className="px-6 pb-6 border-t border-gray-200">
+        <div className="px-6 pb-6 border-t border-green-300">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-6">
             {/* Slachtdatum Range */}
             <div className="space-y-2">
@@ -86,7 +86,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 type="date"
                 value={filters.slachtdatumVan}
                 onChange={(e) => handleFilterChange('slachtdatumVan', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
             <div className="space-y-2">
@@ -97,7 +97,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 type="date"
                 value={filters.slachtdatumTot}
                 onChange={(e) => handleFilterChange('slachtdatumTot', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
 
@@ -110,7 +110,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 type="date"
                 value={filters.leverdatumVan}
                 onChange={(e) => handleFilterChange('leverdatumVan', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
             <div className="space-y-2">
@@ -121,7 +121,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 type="date"
                 value={filters.leverdatumTot}
                 onChange={(e) => handleFilterChange('leverdatumTot', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
 
@@ -134,7 +134,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 type="date"
                 value={filters.productiedatumVan}
                 onChange={(e) => handleFilterChange('productiedatumVan', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
             <div className="space-y-2">
@@ -145,7 +145,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 type="date"
                 value={filters.productiedatumTot}
                 onChange={(e) => handleFilterChange('productiedatumTot', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
 
@@ -159,7 +159,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 value={filters.herkomst}
                 onChange={(e) => handleFilterChange('herkomst', e.target.value)}
                 placeholder="Zoek op herkomst..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
 
@@ -173,7 +173,7 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
                 value={filters.slachthuis}
                 onChange={(e) => handleFilterChange('slachthuis', e.target.value)}
                 placeholder="Zoek op slachthuis..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
               />
             </div>
 
@@ -202,14 +202,14 @@ export default function FilterBalk({ onApplyFilters, onClearFilters }) {
           <div className="flex gap-3 mt-6 pt-4 border-t border-gray-200">
             <button
               onClick={handleApply}
-              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
               aria-label="Pas filters toe"
             >
               Filters Toepassen
             </button>
             <button
               onClick={handleClear}
-              className="px-6 py-2.5 bg-gray-500 hover:bg-gray-600 text-white font-medium rounded-lg shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+              className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
               aria-label="Wis alle filters"
             >
               Filters Wissen

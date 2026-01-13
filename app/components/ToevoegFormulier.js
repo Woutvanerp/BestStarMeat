@@ -253,7 +253,7 @@ export default function ToevoegFormulier({ onSuccess }) {
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : formData.slachtdatum
                   ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
               }`}
             />
             {fieldErrors.slachtdatum && (
@@ -282,7 +282,7 @@ export default function ToevoegFormulier({ onSuccess }) {
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : formData.leverdatum
                   ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
               }`}
             />
             {fieldErrors.leverdatum && (
@@ -311,7 +311,7 @@ export default function ToevoegFormulier({ onSuccess }) {
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : formData.productiedatum
                   ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
               }`}
             />
             {fieldErrors.productiedatum && (
@@ -342,7 +342,7 @@ export default function ToevoegFormulier({ onSuccess }) {
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : formData.herkomst && formData.herkomst.trim().length >= 2
                   ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
               }`}
             />
             {fieldErrors.herkomst && (
@@ -373,7 +373,7 @@ export default function ToevoegFormulier({ onSuccess }) {
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : formData.slachthuis && formData.slachthuis.trim().length >= 2
                   ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
               }`}
             />
             {fieldErrors.slachthuis && (
@@ -396,7 +396,7 @@ export default function ToevoegFormulier({ onSuccess }) {
               onChange={handleChange}
               required
               aria-required="true"
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white"
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-white"
             >
               <option value="Bio">Bio</option>
               <option value="BLK 2*">BLK 2*</option>
@@ -430,7 +430,7 @@ export default function ToevoegFormulier({ onSuccess }) {
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : formData.voorvoeten && parseInt(formData.voorvoeten) > 0
                   ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
               }`}
             />
             {fieldErrors.voorvoeten && (
@@ -461,7 +461,7 @@ export default function ToevoegFormulier({ onSuccess }) {
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : formData.achtervoeten && parseInt(formData.achtervoeten) > 0
                   ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
               }`}
             />
             {fieldErrors.achtervoeten && (
@@ -475,7 +475,7 @@ export default function ToevoegFormulier({ onSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg shadow-md transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 min-w-[160px]"
+            className="px-6 py-3 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-medium rounded-lg shadow-md transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 min-w-[160px]"
             aria-label={loading ? 'Bezig met toevoegen' : 'Voeg voorraad toe'}
           >
             {loading ? (

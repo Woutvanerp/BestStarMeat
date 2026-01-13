@@ -374,7 +374,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
 
       <div className="overflow-x-auto -mx-4 sm:mx-0">
         <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+          <thead className="bg-green-50">
             <tr>
               <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                 Slachtdatum
@@ -416,7 +416,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
               return (
                 <tr
                   key={voorraad.id || index}
-                  className={`hover:bg-gray-50 transition-colors duration-150 ${isEditing ? 'bg-blue-50' : ''}`}
+                  className={`transition-colors duration-150 ${isEditing ? 'bg-green-50' : index % 2 === 0 ? 'bg-white' : 'bg-green-50'} hover:bg-green-100`}
                 >
                   {isEditing ? (
                     <>
@@ -432,7 +432,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                               ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                               : editData.slachtdatum
                               ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                              : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
                           }`}
                         />
                         {editFieldErrors.slachtdatum && (
@@ -450,7 +450,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                               ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                               : editData.leverdatum
                               ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                              : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
                           }`}
                         />
                         {editFieldErrors.leverdatum && (
@@ -468,7 +468,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                               ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                               : editData.productiedatum
                               ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                              : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
                           }`}
                         />
                         {editFieldErrors.productiedatum && (
@@ -486,7 +486,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                               ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                               : editData.herkomst && editData.herkomst.trim().length >= 2
                               ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                              : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
                           }`}
                         />
                         {editFieldErrors.herkomst && (
@@ -504,7 +504,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                               ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                               : editData.slachthuis && editData.slachthuis.trim().length >= 2
                               ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                              : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
                           }`}
                         />
                         {editFieldErrors.slachthuis && (
@@ -539,7 +539,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                               ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                               : editData.voorvoeten && parseInt(editData.voorvoeten) > 0
                               ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                              : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
                           }`}
                         />
                         {editFieldErrors.voorvoeten && (
@@ -559,7 +559,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                               ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                               : editData.achtervoeten && parseInt(editData.achtervoeten) > 0
                               ? 'border-green-500 focus:ring-green-500 focus:border-green-500'
-                              : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                              : 'border-gray-300 focus:ring-green-500 focus:border-green-500'
                           }`}
                         />
                         {editFieldErrors.achtervoeten && (
@@ -638,7 +638,7 @@ export default function VoorraadTabel({ refreshTrigger, filters = {} }) {
                             <button
                               onClick={() => handleEdit(voorraad)}
                               disabled={isDeleting || editingId !== null}
-                              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-xs font-medium rounded shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[44px]"
+                              className="px-3 py-1.5 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white text-xs font-medium rounded shadow-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-green-500 min-w-[44px]"
                               title="Bewerken"
                               aria-label="Bewerk voorraad"
                             >

@@ -179,18 +179,18 @@ export default function WeekOverzicht({ refreshTrigger, filters = {} }) {
 
       <div className="overflow-x-auto -mx-4 sm:mx-0">
         <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+          <thead className="bg-green-700">
             <tr>
-              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-gray-200">
+              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider border-b border-red-600">
                 Week
               </th>
-              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-gray-200">
+              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider border-b border-red-600">
                 Totaal Voorvoeten
               </th>
-              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-gray-200">
+              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider border-b border-red-600">
                 Totaal Achtervoeten
               </th>
-              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-gray-200">
+              <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider border-b border-red-600">
                 Aantal Entries
               </th>
             </tr>
@@ -200,16 +200,16 @@ export default function WeekOverzicht({ refreshTrigger, filters = {} }) {
               <tr
                 key={week.weekKey}
                 className={`transition-colors duration-150 ${
-                  index % 2 === 0 ? 'bg-white' : 'bg-gray-50'
-                } hover:bg-blue-50`}
+                  index % 2 === 0 ? 'bg-white' : 'bg-green-50'
+                } hover:bg-green-100`}
               >
                 <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                   Week {week.week} - {week.year}
                 </td>
-                <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-700 font-semibold">
                   {week.totaalVoorvoeten.toLocaleString('nl-NL')}
                 </td>
-                <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-700 font-semibold">
                   {week.totaalAchtervoeten.toLocaleString('nl-NL')}
                 </td>
                 <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">

@@ -83,12 +83,17 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-100 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-gray-100 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Branding */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-blue-900 mb-2">Best Star Meat</h1>
-          <p className="text-gray-600">Voorraadbeheer Systeem</p>
+          <div className="inline-block mb-4">
+            <div className="bg-green-700 text-white px-6 py-3 rounded-lg border-b-4 border-red-600">
+              <h1 className="text-4xl font-bold mb-1">Best Star Meat</h1>
+              <div className="h-1 bg-red-600 w-3/4 mx-auto"></div>
+            </div>
+          </div>
+          <p className="text-gray-700 font-medium">Voorraadbeheer Systeem</p>
         </div>
 
         {/* Card */}
@@ -123,7 +128,7 @@ export default function Login() {
                       value={resetEmail}
                       onChange={(e) => setResetEmail(e.target.value)}
                       required
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
                       placeholder="jouw@email.nl"
                     />
                   </div>
@@ -132,7 +137,7 @@ export default function Login() {
                     <button
                       type="submit"
                       disabled={resetLoading}
-                      className="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
                     >
                       {resetLoading ? 'Verzenden...' : 'Reset Link Versturen'}
                     </button>
@@ -186,7 +191,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-blue-900 hover:bg-blue-800 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
                 >
                   {loading ? 'Inloggen...' : 'Inloggen'}
                 </button>
@@ -198,7 +203,7 @@ export default function Login() {
                       setShowPasswordReset(true)
                       setMessage({ type: '', text: '' })
                     }}
-                    className="text-sm text-blue-600 hover:text-blue-800 underline"
+                    className="text-sm text-green-600 hover:text-green-800 underline"
                   >
                     Wachtwoord Vergeten?
                   </button>
